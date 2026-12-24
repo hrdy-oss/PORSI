@@ -1,0 +1,77 @@
+/*
+ * Porsi design tokens.
+ * Raw brand palette follows the PRD. The "-strong" variants are darker
+ * accessible companions used for text and icons on light surfaces, where
+ * the base hue does not reach 4.5:1 (verified in src/test/contrast.test.ts).
+ */
+:root {
+  /* Palette (PRD §5.2) */
+  --bg: #f7f6f2;
+  --surface: #ffffff;
+  --text-primary: #202722;
+  --text-secondary: #70776e;
+  --primary: #496553;
+  --primary-soft: #e8eee8;
+  --wants: #b6814d;
+  --savings: #647dab;
+  --danger: #b95c55;
+  --divider: #e5e4df;
+
+  /* Accessible companions */
+  --text-secondary-strong: #5f665d;
+  --primary-strong: #3d5646;
+  --wants-strong: #8a5a2b;
+  --wants-soft: #f6ede3;
+  --savings-strong: #3f5c8f;
+  --savings-soft: #e9eef6;
+  --danger-strong: #9b3f38;
+  --danger-soft: #f7e9e7;
+
+  /* Focus */
+  --focus-ring: #496553;
+
+  /* Typography */
+  --font-body:
+    'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Manrope Variable', 'Manrope', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Spacing (base 4px, rhythm 8px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --page-padding-mobile: 20px;
+
+  /* Radii */
+  --radius-input: 12px;
+  --radius-button: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+
+  /* Elevation — quiet, border-led */
+  --shadow-sheet: 0 -1px 0 0 rgba(32, 39, 34, 0.06), 0 -24px 48px -12px rgba(32, 39, 34, 0.18);
+
+  /* Z-index scale */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-overlay: 50;
+
+  /* Motion (PRD §5.5) */
+  --duration-press: 120ms;
+  --duration-select: 180ms;
+  --duration-page: 240ms;
+  --duration-sheet: 300ms;
+  --duration-progress: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Shell metrics */
+  --bottom-nav-height: 68px;
+  --sidebar-width: 248px;
+}

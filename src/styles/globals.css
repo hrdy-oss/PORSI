@@ -1,0 +1,232 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-secondary-strong: var(--text-secondary-strong);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-wants: var(--wants);
+  --color-wants-strong: var(--wants-strong);
+  --color-wants-soft: var(--wants-soft);
+  --color-savings: var(--savings);
+  --color-savings-strong: var(--savings-strong);
+  --color-savings-soft: var(--savings-soft);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-divider: var(--divider);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+
+  --radius-input: var(--radius-input);
+  --radius-button: var(--radius-button);
+  --radius-card: var(--radius-card);
+  --radius-sheet: var(--radius-sheet);
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  [role='button'],
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  [role='button'] {
+    user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--text-primary);
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pb-safe {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+
+  .px-safe {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes porsi-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes porsi-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes porsi-sheet-in-mobile {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes porsi-sheet-out-mobile {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes porsi-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes porsi-dialog-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+@keyframes porsi-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.porsi-overlay[data-state='open'] {
+  animation: porsi-overlay-in 200ms var(--ease-out) both;
+}
+
+.porsi-overlay[data-state='closed'] {
+  animation: porsi-overlay-out 160ms ease-in both;
+}
+
+.porsi-sheet {
+  animation: porsi-dialog-in 220ms var(--ease-out) both;
+}
+
+.porsi-sheet[data-state='closed'] {
+  animation: porsi-dialog-out 180ms ease-in both;
+}
+
+@media (max-width: 639px) {
+  .porsi-sheet[data-state='open'] {
+    animation: porsi-sheet-in-mobile var(--duration-sheet) var(--ease-sheet) both;
+  }
+
+  .porsi-sheet[data-state='closed'] {
+    animation: porsi-sheet-out-mobile 220ms ease-in both;
+  }
+}
+
+.porsi-page-enter {
+  animation: porsi-page-in var(--duration-page) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
