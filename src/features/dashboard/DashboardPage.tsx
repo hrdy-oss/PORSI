@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useShell } from '@/components/navigation/shellContext';
 import { Badge } from '@/components/ui/Badge';
@@ -26,6 +27,7 @@ import {
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { cn } from '@/lib/cn';
 import { formatRupiah } from '@/lib/currency';
+import { useDataVersion } from '@/lib/dataVersion';
 import { formatRelativeDateKey, toLocalDateKey } from '@/lib/dates';
 import type { FinancialMode } from '@/types/domain';
 
@@ -197,11 +199,19 @@ function SavingsCard({ summary, onDeposit }: { summary: DashboardSummary; onDepo
 function RecentTransactions({ items }: { items: RecentTransactionView[] }) {
   return (
     <Card padding="none" className="mt-5 overflow-hidden">
-      <div className="border-b border-divider px-5 py-4 sm:px-6">
-        <h2 className="font-display text-lg font-bold text-ink">Transaksi terbaru</h2>
-        <p className="mt-0.5 text-sm text-ink-secondary-strong">
-          Catatan yang tersimpan di periode ini.
-        </p>
+      <div className="flex items-start justify-between gap-4 border-b border-divider px-5 py-4 sm:px-6">
+        <div>
+          <h2 className="font-display text-lg font-bold text-ink">Transaksi terbaru</h2>
+          <p className="mt-0.5 text-sm text-ink-secondary-strong">
+            Catatan yang tersimpan di periode ini.
+          </p>
+        </div>
+        <Link
+          to="/transaksi"
+          className="-my-2 inline-flex min-h-11 shrink-0 items-center rounded-[var(--radius-button)] px-3 text-sm font-medium text-primary-strong transition-colors duration-150 hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Lihat semua
+        </Link>
       </div>
       {items.length === 0 ? (
         <p className="px-5 py-6 text-sm text-ink-secondary-strong sm:px-6">
@@ -505,9 +515,10 @@ export function DashboardPage() {
   useDocumentTitle('Beranda');
   const { openQuickAdd } = useShell();
   const { profile, settings } = useAppData();
+  const dataVersion = useDataVersion();
 
   const [retryKey, setRetryKey] = useState(0);
-  const queryKey = `${retryKey}:${profile?.mode ?? ''}:${settings?.periodType ?? ''}`;
+  const queryKey = `${retryKey}:${dataVersion}:${profile?.mode ?? ''}:${settings?.periodType ?? ''}`;
   const [result, setResult] = useState<{
     key: string;
     summary?: DashboardSummary;

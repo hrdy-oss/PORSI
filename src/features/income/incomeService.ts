@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { getDb } from '@/db/database';
 import { allocateIncome, MAX_INCOME_AMOUNT } from '@/engines/allocation/allocateIncome';
+import { notifyDataChanged } from '@/lib/dataVersion';
 import { getIncomeSourceById } from '@/repositories/catalogRepository';
 import type { FinancialMode, IncomeAllocation, Transaction } from '@/types/domain';
 
@@ -72,6 +73,7 @@ export async function createIncomeWithAllocation(input: CreateIncomeInput): Prom
     await db.allocations.add(allocation);
   });
 
+  notifyDataChanged();
   return { transaction, allocation };
 }
 

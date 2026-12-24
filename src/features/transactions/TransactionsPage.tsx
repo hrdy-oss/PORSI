@@ -1,71 +1,131 @@
-import { ArrowDownLeft, ArrowUpRight, Info, ReceiptText } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { useShell } from '@/components/navigation/shellContext';
-import { Card } from '@/components/ui/Card';
+import { TransactionDetailSheet } from '@/features/transactions/TransactionDetailSheet';
+import { TransactionFormSheet } from '@/features/transactions/TransactionFormSheet';
+import { TransactionHistory } from '@/features/transactions/TransactionHistory';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { setFlash } from '@/lib/flash';
 
-const ACTION_COPY: Record<string, string> = {
-  pemasukan: 'Form tambah pemasukan akan aktif pada tahap pencatatan transaksi.',
-  pengeluaran: 'Form catat pengeluaran akan aktif pada tahap pencatatan transaksi.',
-};
+interface SheetParams {
+  aksi?: 'pemasukan' | 'pengeluaran';
+  ubah?: string;
+  lihat?: string;
+}
 
+function buildSearch(next: SheetParams): string {
+  const search = new URLSearchParams();
+  if (next.lihat) search.set('lihat', next.lihat);
+  else if (next.ubah) search.set('ubah', next.ubah);
+  else if (next.aksi) search.set('aksi', next.aksi);
+  const text = search.toString();
+  return text ? `?${text}` : '';
+}
+
+/**
+ * Transaction hub. History is the base view; forms and detail are URL state:
+ *   /transaksi?aksi=pemasukan|pengeluaran  → create sheet
+ *   /transaksi?ubah=<id>                   → edit sheet
+ *   /transaksi?lihat=<id>                  → detail sheet
+ * Keeping the list mounted underneath preserves scroll position when a sheet closes.
+ */
 export function TransactionsPage() {
   useDocumentTitle('Transaksi');
-  const { openQuickAdd } = useShell();
-  const [searchParams] = useSearchParams();
-  const aksi = searchParams.get('aksi');
-  const notice = aksi ? ACTION_COPY[aksi] : undefined;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const state = location.state as { from?: unknown } | null;
+  const rawFrom = typeof state?.from === 'string' ? state.from : undefined;
+  // Only same-app paths are honoured as a return destination; /transaksi falls back to the list.
+  const returnPath =
+    rawFrom &&
+    rawFrom.startsWith('/') &&
+    !rawFrom.startsWith('//') &&
+    !rawFrom.startsWith('/transaksi')
+      ? rawFrom
+      : undefined;
+
+  const params = new URLSearchParams(location.search);
+  const lihat = params.get('lihat')?.trim() ?? '';
+  const ubah = params.get('ubah')?.trim() ?? '';
+  const aksi = params.get('aksi');
+  const detailId = lihat !== '' ? lihat : null;
+  const editId = !detailId && ubah !== '' ? ubah : null;
+  const createType: 'income' | 'expense' | null =
+    !detailId && !editId && aksi === 'pemasukan'
+      ? 'income'
+      : !detailId && !editId && aksi === 'pengeluaran'
+        ? 'expense'
+        : null;
+
+  function goTo(next: SheetParams, options?: { replace?: boolean }) {
+    navigate(
+      { pathname: '/transaksi', search: buildSearch(next) },
+      { replace: options?.replace ?? false, state: location.state },
+    );
+  }
+
+  function closeToBase() {
+    if (returnPath) {
+      navigate(returnPath, { replace: true, state: null });
+    } else {
+      navigate({ pathname: '/transaksi', search: '' }, { replace: true, state: null });
+    }
+  }
+
+  function handleSaved(message: string) {
+    setFlash({ tone: 'success', message });
+    navigate(returnPath ?? '/transaksi', { replace: true, state: null });
+  }
+
+  function handleDeleted(transactionId: string) {
+    setFlash({
+      tone: 'success',
+      message: 'Transaksi dihapus. Kamu bisa mengurungkannya sekarang.',
+      undoTransactionId: transactionId,
+    });
+    closeToBase();
+  }
 
   return (
     <>
       <PageHeader
         title="Transaksi"
-        description="Semua pemasukan dan pengeluaran yang kamu catat akan muncul di sini, dikelompokkan per tanggal."
+        description="Semua pemasukan dan pengeluaran yang kamu catat, dikelompokkan per tanggal. Cari, saring, lalu buka detail untuk mengubah atau menghapus."
       />
 
-      {notice ? (
-        <div
-          role="status"
-          className="mb-5 flex items-start gap-2.5 rounded-[var(--radius-button)] border border-savings/30 bg-savings-soft px-4 py-3 text-sm text-savings-strong"
-        >
-          <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p>{notice}</p>
-        </div>
+      <TransactionHistory
+        onOpenDetail={(id) => goTo({ lihat: id })}
+        onCreate={(type) => goTo({ aksi: type === 'income' ? 'pemasukan' : 'pengeluaran' })}
+      />
+
+      {detailId ? (
+        <TransactionDetailSheet
+          key={`detail:${detailId}`}
+          transactionId={detailId}
+          onClose={closeToBase}
+          onEdit={(id) => goTo({ ubah: id }, { replace: true })}
+          onDeleted={handleDeleted}
+        />
       ) : null}
 
-      <Card padding="lg" className="flex flex-col items-start">
-        <span
-          aria-hidden="true"
-          className="flex size-12 items-center justify-center rounded-[14px] bg-primary-soft text-primary-strong"
-        >
-          <ReceiptText className="size-5.5" />
-        </span>
-        <h2 className="mt-4 font-display text-xl font-bold text-ink">Belum ada transaksi</h2>
-        <p className="mt-1.5 max-w-[52ch] text-[0.9375rem] leading-relaxed text-ink-secondary-strong">
-          Mulai dari pemasukan pertama atau langsung catat pengeluaran hari ini. Setiap catatan
-          wajib punya keterangan agar kamu tahu ke mana uangnya pergi.
-        </p>
+      {editId ? (
+        <TransactionFormSheet
+          key={`edit:${editId}`}
+          kind="edit"
+          transactionId={editId}
+          onClose={closeToBase}
+          onSaved={handleSaved}
+        />
+      ) : null}
 
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => openQuickAdd('pemasukan')}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-button)] bg-primary px-4 text-[0.9375rem] font-medium text-white transition-[background-color,transform] duration-150 hover:bg-primary-strong active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <ArrowDownLeft aria-hidden="true" className="size-4.5" />
-            Tambah pemasukan
-          </button>
-          <button
-            type="button"
-            onClick={() => openQuickAdd('pengeluaran')}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-button)] border border-divider bg-surface px-4 text-[0.9375rem] font-medium text-ink transition-colors duration-150 hover:bg-primary-soft/60 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <ArrowUpRight aria-hidden="true" className="size-4.5" />
-            Catat pengeluaran
-          </button>
-        </div>
-      </Card>
+      {createType ? (
+        <TransactionFormSheet
+          key={`create:${createType}`}
+          kind="create"
+          createType={createType}
+          onClose={closeToBase}
+          onSaved={handleSaved}
+        />
+      ) : null}
     </>
   );
 }

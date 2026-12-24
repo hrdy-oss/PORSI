@@ -88,7 +88,8 @@ describe('AppShell', () => {
 
     expect(router.state.location.pathname).toBe('/transaksi');
     expect(router.state.location.search).toBe('?aksi=pengeluaran');
-    expect(screen.getByRole('status')).toHaveTextContent('Form catat pengeluaran');
+    expect(await screen.findByRole('dialog', { name: 'Catat pengeluaran' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Simpan pengeluaran' })).toBeInTheDocument();
   });
 
   it('renders a not-found page with a way home', async () => {

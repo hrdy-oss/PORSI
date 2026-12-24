@@ -1,5 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, type LucideIcon } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Sheet } from '@/components/ui/Sheet';
 import { QUICK_ADD_ACTIONS, type QuickAddIntent } from '@/components/navigation/navItems';
 import { cn } from '@/lib/cn';
@@ -23,6 +23,7 @@ interface QuickAddSheetProps {
 
 export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <Sheet
@@ -40,7 +41,8 @@ export function QuickAddSheet({ open, onOpenChange }: QuickAddSheetProps) {
                 type="button"
                 onClick={() => {
                   onOpenChange(false);
-                  navigate(action.to);
+                  // Lets the form return to where quick-add was opened after saving or cancelling.
+                  navigate(action.to, { state: { from: location.pathname } });
                 }}
                 className={cn(
                   'group flex w-full items-start gap-3.5 rounded-[var(--radius-button)] border border-divider',

@@ -5,6 +5,7 @@ export type FinancialMode = 'student' | 'income';
 export type AllocationBucket = 'needs' | 'wants';
 
 export type TransactionType = 'income' | 'expense' | 'savings_deposit' | 'emergency_withdrawal';
+export type PaymentMethod = 'cash' | 'e-wallet' | 'debit' | 'credit' | 'transfer' | 'other';
 
 export type PeriodType = 'daily' | 'weekly' | 'monthly' | 'custom';
 
@@ -40,6 +41,7 @@ export interface Transaction {
   allocation?: AllocationBucket;
   categoryId?: string;
   incomeSourceId?: string;
+  paymentMethod?: PaymentMethod;
   occurredAt: string;
   note?: string;
   createdAt: string;

@@ -5,6 +5,7 @@ import { BottomNav } from '@/components/navigation/BottomNav';
 import { QuickAddSheet } from '@/components/navigation/QuickAddSheet';
 import { Sidebar } from '@/components/navigation/Sidebar';
 import type { ShellContextValue } from '@/components/navigation/shellContext';
+import { FlashBanner } from '@/features/transactions/FlashBanner';
 
 export function AppShell() {
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -37,6 +38,7 @@ export function AppShell() {
           tabIndex={-1}
           className="mx-auto w-full max-w-5xl px-5 pb-32 pt-6 outline-none sm:px-8 lg:px-10 lg:pb-16 lg:pt-10"
         >
+          <FlashBanner />
           <div key={location.pathname} className="porsi-page-enter">
             <Outlet context={context} />
           </div>
