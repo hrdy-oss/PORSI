@@ -35,10 +35,11 @@
   --overlay: #202722;
 
   /* Mobile tab bar */
-  --nav-bg: #202722;
-  --nav-icon: #b4bdb5;
-  --nav-indicator: #8fd6a2;
-  --nav-indicator-icon: #15201a;
+  --nav-bg: #ffffff;
+  --nav-icon: #5f665d;
+  --nav-indicator: #496553;
+  --nav-indicator-icon: #ffffff;
+  --nav-shadow: 0 10px 30px -12px rgba(32, 39, 34, 0.22), 0 0 0 1px rgba(32, 39, 34, 0.06);
 
   /* Focus */
   --focus-ring: #496553;
@@ -121,10 +122,11 @@
   --danger-solid: #a8433b;
   --overlay: #000000;
 
-  --nav-bg: #262e28;
+  --nav-bg: #222924;
   --nav-icon: #a3aca2;
   --nav-indicator: #8fd6a2;
   --nav-indicator-icon: #15201a;
+  --nav-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
 
   --focus-ring: #8fd6a2;
 
