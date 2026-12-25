@@ -5,6 +5,8 @@
  * the base hue does not reach 4.5:1 (verified in src/test/contrast.test.ts).
  */
 :root {
+  color-scheme: light;
+
   /* Palette (PRD §5.2) */
   --bg: #f7f6f2;
   --surface: #ffffff;
@@ -26,6 +28,17 @@
   --savings-soft: #e9eef6;
   --danger-strong: #9b3f38;
   --danger-soft: #f7e9e7;
+
+  /* Solid fills that carry white text (stay dark in both themes) */
+  --primary-hover: #3d5646;
+  --danger-solid: #9b3f38;
+  --overlay: #202722;
+
+  /* Mobile tab bar */
+  --nav-bg: #202722;
+  --nav-icon: #b4bdb5;
+  --nav-indicator: #8fd6a2;
+  --nav-indicator-icon: #15201a;
 
   /* Focus */
   --focus-ring: #496553;
@@ -74,4 +87,46 @@
   /* Shell metrics */
   --bottom-nav-height: 68px;
   --sidebar-width: 248px;
+}
+
+/*
+ * Dark theme. Applied when <html data-theme="dark"> (set by src/lib/theme.ts
+ * and the inline boot script in index.html). Same contrast rules as above,
+ * verified in src/test/contrast.test.ts.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #111512;
+  --surface: #1a1f1b;
+  --text-primary: #e9ede8;
+  --text-secondary: #a3aca2;
+  --primary: #3e7350;
+  --primary-soft: #223127;
+  --wants: #c08c58;
+  --savings: #7690c0;
+  --danger: #c76a62;
+  --divider: #2c332e;
+
+  --text-secondary-strong: #b8c0b6;
+  --primary-strong: #9fcfae;
+  --wants-strong: #e0b080;
+  --wants-soft: #33291f;
+  --savings-strong: #a9bfe6;
+  --savings-soft: #212a3a;
+  --danger-strong: #f0a49d;
+  --danger-soft: #3a2220;
+
+  --primary-hover: #34623f;
+  --danger-solid: #a8433b;
+  --overlay: #000000;
+
+  --nav-bg: #262e28;
+  --nav-icon: #a3aca2;
+  --nav-indicator: #8fd6a2;
+  --nav-indicator-icon: #15201a;
+
+  --focus-ring: #8fd6a2;
+
+  --shadow-sheet: 0 -1px 0 0 rgba(0, 0, 0, 0.4), 0 -24px 48px -12px rgba(0, 0, 0, 0.6);
 }

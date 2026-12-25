@@ -5,6 +5,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { router } from '@/app/router/router';
+import { applyTheme } from '@/lib/theme';
+
+applyTheme();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

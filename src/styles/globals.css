@@ -20,6 +20,13 @@
   --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
   --color-divider: var(--divider);
+  --color-primary-hover: var(--primary-hover);
+  --color-danger-solid: var(--danger-solid);
+  --color-overlay: var(--overlay);
+  --color-nav: var(--nav-bg);
+  --color-nav-icon: var(--nav-icon);
+  --color-nav-indicator: var(--nav-indicator);
+  --color-nav-indicator-icon: var(--nav-indicator-icon);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
@@ -35,7 +42,6 @@
     scrollbar-gutter: stable;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
-    color-scheme: light;
   }
 
   body {
@@ -43,6 +49,7 @@
     margin: 0;
     background-color: var(--bg);
     color: var(--text-primary);
+    transition: background-color var(--duration-select) ease;
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.5;

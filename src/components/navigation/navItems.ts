@@ -15,9 +15,6 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/profil', label: 'Profil', icon: UserRound },
 ];
 
-export const MOBILE_LEFT_ITEMS = NAV_ITEMS.slice(0, 2);
-export const MOBILE_RIGHT_ITEMS = NAV_ITEMS.slice(2);
-
 export type QuickAddIntent = 'pemasukan' | 'pengeluaran' | 'setor-tabungan';
 
 export interface QuickAddAction {

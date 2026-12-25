@@ -37,7 +37,7 @@ export function Sheet({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="porsi-overlay fixed inset-0 z-50 bg-[#202722]/45" />
+        <Dialog.Overlay className="porsi-overlay fixed inset-0 z-50 bg-overlay/45" />
         <Dialog.Content
           className={cn(
             'porsi-sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col overflow-hidden',

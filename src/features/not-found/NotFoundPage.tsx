@@ -15,7 +15,7 @@ export function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-6 inline-flex h-11 items-center gap-2 rounded-[var(--radius-button)] bg-primary px-4 text-[0.9375rem] font-medium text-white transition-colors duration-150 hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="mt-6 inline-flex h-11 items-center gap-2 rounded-[var(--radius-button)] bg-primary px-4 text-[0.9375rem] font-medium text-white transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
         Ke Beranda

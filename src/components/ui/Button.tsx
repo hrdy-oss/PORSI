@@ -15,11 +15,11 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-white hover:bg-primary-strong',
+        primary: 'bg-primary text-white hover:bg-primary-hover',
         secondary:
           'border border-divider bg-surface text-ink hover:border-primary/30 hover:bg-primary-soft/60',
         ghost: 'bg-transparent text-ink hover:bg-primary-soft/70',
-        danger: 'bg-danger-strong text-white hover:bg-danger-strong/90',
+        danger: 'bg-danger-solid text-white hover:bg-danger-solid/90',
       },
       size: {
         sm: 'h-11 rounded-[var(--radius-button)] px-3 text-sm',

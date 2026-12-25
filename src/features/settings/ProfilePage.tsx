@@ -6,10 +6,14 @@ import {
   CircleAlert,
   Database,
   GraduationCap,
+  Monitor,
+  Moon,
   Repeat2,
   ShieldCheck,
   SlidersHorizontal,
+  Sun,
   UserRound,
+  type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAppData } from '@/app/providers/appDataContext';
@@ -24,6 +28,8 @@ import { ChoiceCard } from '@/components/ui/ChoiceCard';
 import { Sheet } from '@/components/ui/Sheet';
 import { MODE_SHORT_LABEL } from '@/features/budget/budgetStatusMeta';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { cn } from '@/lib/cn';
+import { useTheme, type ThemePreference } from '@/lib/theme';
 import { getPeriodBounds, PERIOD_OPTIONS, toLocalDateKey } from '@/lib/dates';
 import { updateAmountVisibility } from '@/features/settings/settingsService';
 import {
@@ -52,6 +58,56 @@ const UPCOMING_SECTIONS = [
     icon: UserRound,
   },
 ] as const;
+
+const THEME_OPTIONS: ReadonlyArray<{ value: ThemePreference; label: string; icon: LucideIcon }> = [
+  { value: 'light', label: 'Terang', icon: Sun },
+  { value: 'dark', label: 'Gelap', icon: Moon },
+  { value: 'system', label: 'Sistem', icon: Monitor },
+];
+
+function ThemeCard() {
+  const { preference, setPreference } = useTheme();
+  return (
+    <Card padding="lg" className="mb-5" aria-labelledby="judul-tema">
+      <h2 id="judul-tema" className="font-display text-lg font-bold text-ink">
+        Tampilan
+      </h2>
+      <p className="mt-1 text-sm leading-relaxed text-ink-secondary-strong">
+        Pilih mode terang atau gelap. &ldquo;Sistem&rdquo; mengikuti pengaturan perangkatmu.
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby="judul-tema"
+        className="mt-4 grid grid-cols-3 gap-1 rounded-[var(--radius-button)] border border-divider bg-background p-1"
+      >
+        {THEME_OPTIONS.map((option) => {
+          const Icon = option.icon;
+          const selected = preference === option.value;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setPreference(option.value)}
+              className={cn(
+                'flex h-11 items-center justify-center gap-2 rounded-[11px] text-sm font-medium',
+                'transition-[background-color,color,box-shadow] duration-150',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+                selected
+                  ? 'bg-surface text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                  : 'text-ink-secondary-strong hover:text-ink',
+              )}
+            >
+              <Icon aria-hidden="true" className="size-4" />
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
 
 const SWITCH_NOTES = [
   'Riwayat transaksi, anggaran, dan tabungan tetap tersimpan.',
@@ -240,6 +296,8 @@ export function ProfilePage() {
           <span>{statusMessage}</span>
         </p>
       ) : null}
+
+      <ThemeCard />
 
       <Card padding="lg" className="mb-5" aria-labelledby="judul-preferensi-tampilan">
         <h2 id="judul-preferensi-tampilan" className="font-display text-lg font-bold text-ink">

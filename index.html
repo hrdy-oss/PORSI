@@ -6,12 +6,27 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#F7F6F2" />
     <meta
       name="description"
       content="Porsi membantu mencatat pemasukan dan pengeluaran dengan alokasi tetap 50/30/20. Data tersimpan di perangkatmu."
     />
+    <script>
+      // Apply the saved theme before first paint (see src/lib/theme.ts).
+      (function () {
+        try {
+          var pref = localStorage.getItem('porsi-theme');
+          var dark =
+            pref === 'dark' ||
+            (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          if (dark) {
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#111512');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Porsi — Catatan keuangan harian</title>
   </head>
   <body>

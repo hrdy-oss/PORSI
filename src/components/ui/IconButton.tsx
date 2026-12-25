@@ -14,7 +14,7 @@ const iconButtonVariants = cva(
       variant: {
         ghost: 'text-ink-secondary-strong hover:bg-primary-soft hover:text-ink',
         secondary: 'border border-divider bg-surface text-ink hover:bg-primary-soft/60',
-        primary: 'bg-primary text-white hover:bg-primary-strong',
+        primary: 'bg-primary text-white hover:bg-primary-hover',
       },
     },
     defaultVariants: { variant: 'ghost' },
