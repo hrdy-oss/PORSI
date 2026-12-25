@@ -323,6 +323,22 @@ describe('income management', () => {
     });
   });
 
+  it('refuses income correction or deletion when confirmed savings data is inconsistent', async () => {
+    const income = await seedStudentWithIncome(500_000);
+    await getDb()
+      .allocations.where('incomeTransactionId')
+      .equals(income.id)
+      .modify({ confirmedSavingsAmount: 120_000, pendingSavingsAmount: 0 });
+
+    await expect(updateIncome(income.id, incomeInput({ amount: 600_000 }))).rejects.toThrow(
+      /Data tabungan terkonfirmasi tidak konsisten/,
+    );
+    await expect(deleteTransaction(income.id)).rejects.toThrow(
+      /Data tabungan terkonfirmasi tidak konsisten/,
+    );
+    expect((await getDb().transactions.get(income.id))?.amount).toBe(500_000);
+    expect((await getByIncomeTransactionId(income.id))?.confirmedSavingsAmount).toBe(120_000);
+  });
   it('soft-deletes an income while retaining its allocation, then restores both exactly', async () => {
     const income = await seedStudentWithIncome(1_000_000);
     const allocationBefore = await getByIncomeTransactionId(income.id);

@@ -41,6 +41,9 @@ export interface TransactionHistoryProps {
 function TransactionRow({ item, onOpen }: { item: TransactionView; onOpen: () => void }) {
   const isIncome = item.type === 'income';
   const isExpense = item.type === 'expense';
+  const isSavingsDeposit = item.type === 'savings_deposit';
+  const isEmergencyWithdrawal = item.type === 'emergency_withdrawal';
+  const isPositive = isIncome || isSavingsDeposit;
   const subtitle = isIncome
     ? (item.sourceName ?? 'Pemasukan')
     : isExpense
@@ -65,12 +68,14 @@ function TransactionRow({ item, onOpen }: { item: TransactionView; onOpen: () =>
             'flex size-10 shrink-0 items-center justify-center rounded-[12px]',
             isIncome
               ? 'bg-primary-soft text-primary-strong'
-              : item.allocation === 'wants'
-                ? 'bg-wants-soft text-wants-strong'
-                : 'border border-divider bg-background text-ink-secondary-strong',
+              : isSavingsDeposit
+                ? 'bg-savings-soft text-savings-strong'
+                : item.allocation === 'wants'
+                  ? 'bg-wants-soft text-wants-strong'
+                  : 'border border-divider bg-background text-ink-secondary-strong',
           )}
         >
-          {isIncome ? <ArrowDownLeft className="size-5" /> : <ArrowUpRight className="size-5" />}
+          {isPositive ? <ArrowDownLeft className="size-5" /> : <ArrowUpRight className="size-5" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block break-words font-medium leading-snug text-ink">{item.title}</span>
@@ -81,10 +86,14 @@ function TransactionRow({ item, onOpen }: { item: TransactionView; onOpen: () =>
         <span
           className={cn(
             'tabular-nums shrink-0 whitespace-nowrap text-right font-display text-base font-bold',
-            isIncome ? 'text-primary-strong' : 'text-ink',
+            isIncome
+              ? 'text-primary-strong'
+              : isSavingsDeposit
+                ? 'text-savings-strong'
+                : 'text-ink',
           )}
         >
-          {isIncome ? '+' : isExpense ? '−' : ''}
+          {isPositive ? '+' : isExpense || isEmergencyWithdrawal ? '\u2212' : ''}
           {formatRupiah(item.amount)}
         </span>
         <ChevronRight

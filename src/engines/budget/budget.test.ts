@@ -53,6 +53,17 @@ describe('getBudgetStatus', () => {
     expect(getBudgetStatus(500_001, 350_001)).toBe('attention');
   });
 
+  it('keeps threshold boundaries exact near the safe integer limit', () => {
+    const allocated = Number.MAX_SAFE_INTEGER;
+    const amountAt = (percent: bigint) => Number((BigInt(allocated) * percent + 99n) / 100n);
+
+    const at70 = amountAt(70n);
+    const at90 = amountAt(90n);
+    expect(getBudgetStatus(allocated, at70 - 1)).toBe('healthy');
+    expect(getBudgetStatus(allocated, at70)).toBe('attention');
+    expect(getBudgetStatus(allocated, at90 - 1)).toBe('attention');
+    expect(getBudgetStatus(allocated, at90)).toBe('near_limit');
+  });
   it('rejects negative or fractional rupiah inputs', () => {
     expect(() => getBudgetStatus(-1, 0)).toThrow(TypeError);
     expect(() => getBudgetStatus(100, -1)).toThrow(TypeError);

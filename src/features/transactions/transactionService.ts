@@ -394,6 +394,15 @@ export async function createIncome(input: IncomeInput) {
   });
 }
 
+function getConsistentConfirmedSavings(allocation: IncomeAllocation): number {
+  const confirmed = allocation.confirmedSavingsAmount;
+  if (!Number.isSafeInteger(confirmed) || confirmed < 0 || confirmed > allocation.savingsAmount) {
+    throw new Error(
+      'Data tabungan terkonfirmasi tidak konsisten. Pemasukan ini belum dapat dikoreksi atau dihapus.',
+    );
+  }
+  return confirmed;
+}
 /**
  * Edits income and recalculates the fixed 50/30/20 split atomically.
  * Confirmed savings are never reduced or removed silently: if the revised plan
@@ -426,7 +435,7 @@ export async function updateIncome(id: string, input: IncomeInput) {
       }
 
       const amounts = allocateIncome(parsed.amount);
-      const confirmed = Math.min(allocation.confirmedSavingsAmount, allocation.savingsAmount);
+      const confirmed = getConsistentConfirmedSavings(allocation);
       if (confirmed > amounts.savings) {
         throw new Error(
           `Tabungan yang sudah dikonfirmasi (${formatRupiah(confirmed)}) melebihi rencana tabungan baru (${formatRupiah(amounts.savings)}). Selesaikan koreksi tabungan sebelum mengubah pemasukan ini.`,
@@ -481,11 +490,12 @@ export async function deleteTransaction(id: string): Promise<Transaction> {
     if (!existing || existing.deletedAt) {
       throw new Error('Transaksi tidak ditemukan atau sudah dihapus.');
     }
+    if (existing.type === 'savings_deposit' || existing.type === 'emergency_withdrawal') {
+      throw new Error('Riwayat setoran dan penarikan tabungan tidak dapat dihapus dari transaksi.');
+    }
     if (existing.type === 'income') {
       const allocation = await getByIncomeTransactionId(existing.id);
-      const confirmed = allocation
-        ? Math.min(allocation.confirmedSavingsAmount, allocation.savingsAmount)
-        : 0;
+      const confirmed = allocation ? getConsistentConfirmedSavings(allocation) : 0;
       if (confirmed > 0) {
         throw new Error(
           `Pemasukan ini sudah memiliki tabungan terkonfirmasi sebesar ${formatRupiah(confirmed)}. Selesaikan koreksi tabungan sebelum menghapusnya.`,

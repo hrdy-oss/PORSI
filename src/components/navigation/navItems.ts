@@ -44,6 +44,6 @@ export const QUICK_ADD_ACTIONS: QuickAddAction[] = [
     intent: 'setor-tabungan',
     label: 'Setor tabungan',
     description: 'Sisihkan sebagian atau seluruh rencana tabungan yang masih tertunda.',
-    to: '/anggaran?aksi=setor-tabungan',
+    to: '/tabungan?aksi=setor-tabungan',
   },
 ];

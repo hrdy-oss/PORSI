@@ -45,7 +45,13 @@ export function BottomNav({ onQuickAdd }: BottomNavProps) {
           </li>
         ))}
 
-        <li className="flex justify-center">
+        {MOBILE_RIGHT_ITEMS.map((item) => (
+          <li key={item.to}>
+            <MobileNavLink item={item} />
+          </li>
+        ))}
+
+        <li className="flex justify-end pr-1">
           <button
             type="button"
             onClick={onQuickAdd}
@@ -60,12 +66,6 @@ export function BottomNav({ onQuickAdd }: BottomNavProps) {
             <Plus aria-hidden="true" className="size-6" />
           </button>
         </li>
-
-        {MOBILE_RIGHT_ITEMS.map((item) => (
-          <li key={item.to}>
-            <MobileNavLink item={item} />
-          </li>
-        ))}
       </ul>
     </nav>
   );

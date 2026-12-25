@@ -64,6 +64,10 @@ function progressToneForStatus(
   return base;
 }
 
+function displayAmount(amount: number, hidden: boolean): string {
+  return hidden ? '\u2022\u2022\u2022\u2022\u2022\u2022' : formatRupiah(amount);
+}
+
 function bucketDescription(bucket: BucketSummary): string {
   if (bucket.utilization === null) {
     return bucket.spent > 0
@@ -79,12 +83,14 @@ function BucketCard({
   baseTone,
   dotClass,
   bucket,
+  hideAmounts,
 }: {
   name: string;
   share: string;
   baseTone: Extract<ProgressTone, 'primary' | 'wants'>;
   dotClass: string;
   bucket: BucketSummary;
+  hideAmounts: boolean;
 }) {
   const meta = BUDGET_STATUS_META[bucket.status];
   const StatusIcon = meta.icon;
@@ -106,7 +112,7 @@ function BucketCard({
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <p className="tabular-nums font-display text-2xl font-bold leading-none text-ink">
-          {formatRupiah(bucket.allocated)}
+          {displayAmount(bucket.allocated, hideAmounts)}
         </p>
         <p className="text-xs text-ink-secondary-strong">anggaran</p>
       </div>
@@ -123,7 +129,9 @@ function BucketCard({
       <dl className="mt-4 flex flex-col gap-2 border-t border-divider pt-4 text-sm">
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-secondary-strong">Terpakai</dt>
-          <dd className="tabular-nums font-medium text-ink">{formatRupiah(bucket.spent)}</dd>
+          <dd className="tabular-nums font-medium text-ink">
+            {displayAmount(bucket.spent, hideAmounts)}
+          </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-secondary-strong">Sisa</dt>
@@ -133,7 +141,7 @@ function BucketCard({
               bucket.remaining < 0 ? 'text-danger-strong' : 'text-ink',
             )}
           >
-            {formatRupiah(bucket.remaining)}
+            {displayAmount(bucket.remaining, hideAmounts)}
           </dd>
         </div>
       </dl>
@@ -160,7 +168,7 @@ function SavingsCard({ summary, onDeposit }: { summary: DashboardSummary; onDepo
 
       <div className="mt-4 flex items-baseline justify-between gap-2">
         <p className="tabular-nums font-display text-2xl font-bold leading-none text-savings-strong">
-          {formatRupiah(savings.allocated)}
+          {displayAmount(savings.allocated, summary.hideAmounts)}
         </p>
         <p className="text-xs text-ink-secondary-strong">rencana tabungan</p>
       </div>
@@ -169,12 +177,14 @@ function SavingsCard({ summary, onDeposit }: { summary: DashboardSummary; onDepo
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-secondary-strong">Sudah disisihkan</dt>
           <dd className="tabular-nums font-medium text-savings-strong">
-            {formatRupiah(savings.confirmed)}
+            {displayAmount(savings.confirmed, summary.hideAmounts)}
           </dd>
         </div>
         <div className="flex items-center justify-between gap-3">
           <dt className="text-ink-secondary-strong">Belum disisihkan</dt>
-          <dd className="tabular-nums font-medium text-ink">{formatRupiah(savings.pending)}</dd>
+          <dd className="tabular-nums font-medium text-ink">
+            {displayAmount(savings.pending, summary.hideAmounts)}
+          </dd>
         </div>
       </dl>
       <p className="mt-3 text-sm leading-relaxed text-ink-secondary-strong">
@@ -182,6 +192,12 @@ function SavingsCard({ summary, onDeposit }: { summary: DashboardSummary; onDepo
         tidak dipakai menutup pengeluaran berlebih.
       </p>
 
+      <Link
+        to="/tabungan"
+        className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-savings-strong focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        Lihat target dan riwayat tabungan
+      </Link>
       <Button
         variant="secondary"
         size="sm"
@@ -196,7 +212,13 @@ function SavingsCard({ summary, onDeposit }: { summary: DashboardSummary; onDepo
   );
 }
 
-function RecentTransactions({ items }: { items: RecentTransactionView[] }) {
+function RecentTransactions({
+  items,
+  hideAmounts,
+}: {
+  items: RecentTransactionView[];
+  hideAmounts: boolean;
+}) {
   return (
     <Card padding="none" className="mt-5 overflow-hidden">
       <div className="flex items-start justify-between gap-4 border-b border-divider px-5 py-4 sm:px-6">
@@ -222,6 +244,8 @@ function RecentTransactions({ items }: { items: RecentTransactionView[] }) {
           {items.map((item) => {
             const isIncome = item.type === 'income';
             const isExpense = item.type === 'expense';
+            const isSavingsDeposit = item.type === 'savings_deposit';
+            const isEmergencyWithdrawal = item.type === 'emergency_withdrawal';
             return (
               <li
                 key={item.id}
@@ -233,10 +257,12 @@ function RecentTransactions({ items }: { items: RecentTransactionView[] }) {
                     'flex size-10 shrink-0 items-center justify-center rounded-[12px]',
                     isIncome
                       ? 'bg-primary-soft text-primary-strong'
-                      : 'bg-wants-soft text-wants-strong',
+                      : isSavingsDeposit
+                        ? 'bg-savings-soft text-savings-strong'
+                        : 'bg-wants-soft text-wants-strong',
                   )}
                 >
-                  {isIncome ? (
+                  {isIncome || isSavingsDeposit ? (
                     <ArrowDownLeft className="size-5" />
                   ) : (
                     <ArrowUpRight className="size-5" />
@@ -256,11 +282,19 @@ function RecentTransactions({ items }: { items: RecentTransactionView[] }) {
                 <p
                   className={cn(
                     'tabular-nums shrink-0 whitespace-nowrap text-right font-display text-base font-bold',
-                    isIncome ? 'text-primary-strong' : 'text-ink',
+                    isIncome
+                      ? 'text-primary-strong'
+                      : isSavingsDeposit
+                        ? 'text-savings-strong'
+                        : 'text-ink',
                   )}
                 >
-                  {isIncome ? '+' : isExpense ? '−' : ''}
-                  {formatRupiah(item.amount)}
+                  {isIncome || isSavingsDeposit
+                    ? '+'
+                    : isExpense || isEmergencyWithdrawal
+                      ? '-'
+                      : ''}
+                  {displayAmount(item.amount, hideAmounts)}
                 </p>
               </li>
             );
@@ -423,7 +457,7 @@ function SummaryDashboard({
                 summary.remainingBudget < 0 ? 'text-danger-strong' : 'text-ink',
               )}
             >
-              {formatRupiah(summary.remainingBudget)}
+              {displayAmount(summary.remainingBudget, summary.hideAmounts)}
             </p>
           </div>
           <Badge tone={statusMeta.tone} icon={<StatusIcon className="size-3.5" />}>
@@ -441,8 +475,8 @@ function SummaryDashboard({
             <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <span>
               Pengeluaran melebihi anggaran sebesar{' '}
-              {formatRupiah(Math.abs(summary.remainingBudget))}. Tabungan tidak diambil otomatis
-              untuk menutupnya.
+              {displayAmount(Math.abs(summary.remainingBudget), summary.hideAmounts)}. Tabungan
+              tidak diambil otomatis untuk menutupnya.
             </span>
           </p>
         ) : null}
@@ -451,19 +485,19 @@ function SummaryDashboard({
           <div>
             <dt className="text-xs text-ink-secondary-strong">{incomeLabel}</dt>
             <dd className="tabular-nums mt-1 font-display text-xl font-bold text-ink">
-              {formatRupiah(summary.incomeTotal)}
+              {displayAmount(summary.incomeTotal, summary.hideAmounts)}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-ink-secondary-strong">Pengeluaran</dt>
             <dd className="tabular-nums mt-1 font-display text-xl font-bold text-ink">
-              {formatRupiah(summary.expenseTotal)}
+              {displayAmount(summary.expenseTotal, summary.hideAmounts)}
             </dd>
           </div>
           <div>
             <dt className="text-xs text-ink-secondary-strong">Rencana tabungan</dt>
             <dd className="tabular-nums mt-1 font-display text-xl font-bold text-savings-strong">
-              {formatRupiah(summary.savings.allocated)}
+              {displayAmount(summary.savings.allocated, summary.hideAmounts)}
             </dd>
           </div>
         </dl>
@@ -472,7 +506,7 @@ function SummaryDashboard({
           <p className="mt-5 border-t border-divider pt-4 text-sm text-ink-secondary-strong">
             Saldo kas awal yang tercatat:{' '}
             <span className="tabular-nums font-medium text-ink">
-              {formatRupiah(summary.openingCashTotal)}
+              {displayAmount(summary.openingCashTotal, summary.hideAmounts)}
             </span>
             . Disimpan terpisah dan tidak memengaruhi anggaran 50/30/20.
           </p>
@@ -494,6 +528,7 @@ function SummaryDashboard({
             baseTone="primary"
             dotClass="bg-primary"
             bucket={summary.needs}
+            hideAmounts={summary.hideAmounts}
           />
           <BucketCard
             name="Keinginan"
@@ -501,12 +536,13 @@ function SummaryDashboard({
             baseTone="wants"
             dotClass="bg-wants"
             bucket={summary.wants}
+            hideAmounts={summary.hideAmounts}
           />
           <SavingsCard summary={summary} onDeposit={() => onOpenQuickAdd('setor-tabungan')} />
         </div>
       </section>
 
-      <RecentTransactions items={summary.recent} />
+      <RecentTransactions items={summary.recent} hideAmounts={summary.hideAmounts} />
     </>
   );
 }
@@ -518,7 +554,7 @@ export function DashboardPage() {
   const dataVersion = useDataVersion();
 
   const [retryKey, setRetryKey] = useState(0);
-  const queryKey = `${retryKey}:${dataVersion}:${profile?.mode ?? ''}:${settings?.periodType ?? ''}`;
+  const queryKey = `${retryKey}:${dataVersion}:${profile?.mode ?? ''}:${settings?.periodType ?? ''}:${settings?.hideAmounts ?? false}`;
   const [result, setResult] = useState<{
     key: string;
     summary?: DashboardSummary;

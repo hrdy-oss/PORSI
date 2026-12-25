@@ -7,6 +7,7 @@ import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { NotFoundPage } from '@/features/not-found/NotFoundPage';
 import { OnboardingPage } from '@/features/onboarding/OnboardingPage';
 import { ProfilePage } from '@/features/settings/ProfilePage';
+import { SavingsPage } from '@/features/savings/SavingsPage';
 import { TransactionsPage } from '@/features/transactions/TransactionsPage';
 
 export const routes = [
@@ -32,6 +33,7 @@ export const routes = [
           { index: true, element: <DashboardPage /> },
           { path: 'transaksi', element: <TransactionsPage /> },
           { path: 'anggaran', element: <BudgetPage /> },
+          { path: 'tabungan', element: <SavingsPage /> },
           { path: 'profil', element: <ProfilePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

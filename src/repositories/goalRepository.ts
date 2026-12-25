@@ -2,7 +2,7 @@ import { getDb } from '@/db/database';
 import type { SavingsGoal } from '@/types/domain';
 
 export async function listGoals(): Promise<SavingsGoal[]> {
-  return getDb().goals.orderBy('createdAt').reverse().toArray();
+  return (await getDb().goals.toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function getGoalById(id: string): Promise<SavingsGoal | undefined> {

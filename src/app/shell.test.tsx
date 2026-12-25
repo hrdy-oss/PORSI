@@ -51,6 +51,22 @@ describe('AppShell', () => {
     expect(document.title).toBe('Anggaran · Porsi');
   });
 
+  it('saves the reporting period and amount privacy preference from Profile', async () => {
+    const user = userEvent.setup();
+    renderAt('/profil');
+
+    await screen.findByRole('heading', { level: 1, name: 'Profil' });
+    await user.selectOptions(screen.getByLabelText('Periode laporan'), 'weekly');
+    await waitFor(async () => {
+      expect(await getDb().settings.get('app')).toMatchObject({ periodType: 'weekly' });
+    });
+
+    await screen.findByRole('switch', { name: 'Sembunyikan nominal' });
+    await user.click(screen.getByRole('switch', { name: 'Sembunyikan nominal' }));
+    await waitFor(async () => {
+      expect(await getDb().settings.get('app')).toMatchObject({ hideAmounts: true });
+    });
+  });
   it('opens the quick-add sheet, traps focus inside it and closes with Escape', async () => {
     const user = userEvent.setup();
     renderAt('/');
@@ -92,6 +108,21 @@ describe('AppShell', () => {
     expect(await screen.findByRole('button', { name: 'Simpan pengeluaran' })).toBeInTheDocument();
   });
 
+  it('routes quick-add savings into the deposit form', async () => {
+    const user = userEvent.setup();
+    const { router } = renderAt('/');
+    await screen.findByRole('heading', {
+      level: 1,
+      name: 'Uang sakumu, dibagi dengan porsi yang jelas.',
+    });
+    await user.click(screen.getByRole('button', { name: 'Catat transaksi baru' }));
+    await user.click(screen.getByRole('button', { name: /Setor tabungan/ }));
+    expect(router.state.location.pathname).toBe('/tabungan');
+    expect(router.state.location.search).toBe('?aksi=setor-tabungan');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Setor tabungan' }),
+    ).toBeInTheDocument();
+  });
   it('renders a not-found page with a way home', async () => {
     renderAt('/tidak-ada');
     expect(

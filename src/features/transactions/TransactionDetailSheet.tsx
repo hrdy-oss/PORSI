@@ -93,6 +93,9 @@ export function TransactionDetailSheet({
   }
 
   const isIncome = detail?.type === 'income';
+  const isSavingsDeposit = detail?.type === 'savings_deposit';
+  const isEmergencyWithdrawal = detail?.type === 'emergency_withdrawal';
+  const canEdit = detail?.type === 'income' || detail?.type === 'expense';
   const allocationDetail = detail?.allocationDetail;
   const confirmed = allocationDetail
     ? Math.min(allocationDetail.confirmedSavingsAmount, allocationDetail.savingsAmount)
@@ -152,16 +155,32 @@ export function TransactionDetailSheet({
                 Pengeluaran
                 {detail.allocation ? ` · ${BUCKET_LABEL[detail.allocation]}` : ''}
               </Badge>
-            ) : null}
+            ) : detail.type === 'savings_deposit' ? (
+              <Badge tone="savings" icon={<ArrowDownLeft className="size-3.5" />}>
+                Setoran tabungan
+              </Badge>
+            ) : (
+              <Badge tone="neutral" icon={<ArrowUpRight className="size-3.5" />}>
+                Penarikan dana darurat
+              </Badge>
+            )}
           </div>
 
           <p
             className={cn(
               'tabular-nums mt-4 break-words font-display text-3xl font-bold leading-none',
-              isIncome ? 'text-primary-strong' : 'text-ink',
+              isIncome
+                ? 'text-primary-strong'
+                : isSavingsDeposit
+                  ? 'text-savings-strong'
+                  : 'text-ink',
             )}
           >
-            {isIncome ? '+' : detail.type === 'expense' ? '−' : ''}
+            {isIncome || isSavingsDeposit
+              ? '+'
+              : detail.type === 'expense' || isEmergencyWithdrawal
+                ? '\u2212'
+                : ''}
             {formatRupiah(detail.amount)}
           </p>
           <p className="mt-2 break-words font-display text-lg font-semibold text-ink">
@@ -243,7 +262,7 @@ export function TransactionDetailSheet({
             </p>
           ) : null}
 
-          {!confirming ? (
+          {canEdit && !confirming ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <Button
                 variant="secondary"
@@ -315,6 +334,16 @@ export function TransactionDetailSheet({
               </div>
             </section>
           )}
+
+          {!canEdit && !confirming ? (
+            <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink-secondary-strong">
+              <Info aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+              <span>
+                Riwayat setoran dan penarikan tabungan dipertahankan dan tidak dapat diubah atau
+                dihapus dari transaksi.
+              </span>
+            </p>
+          ) : null}
 
           {isIncome && !confirming ? (
             <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink-secondary-strong">

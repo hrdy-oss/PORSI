@@ -6,10 +6,22 @@ import {
   OctagonAlert,
   TriangleAlert,
 } from 'lucide-react';
-import { useSearchParams } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useAppData } from '@/app/providers/appDataContext';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { Progress } from '@/components/ui/Progress';
+import {
+  getDashboardSummary,
+  type BucketSummary,
+  type DashboardSummary,
+} from '@/features/dashboard/dashboardService';
+import { BUDGET_STATUS_META } from '@/features/budget/budgetStatusMeta';
+import { formatRupiah } from '@/lib/currency';
+import { useDataVersion } from '@/lib/dataVersion';
+import { cn } from '@/lib/cn';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 const ALLOCATION_ROWS = [
@@ -52,6 +64,189 @@ const STATUS_LEGEND = [
   },
 ] as const;
 
+function BudgetSnapshotCard({
+  name,
+  share,
+  bucket,
+  hideAmounts,
+}: {
+  name: string;
+  share: string;
+  bucket: BucketSummary;
+  hideAmounts: boolean;
+}) {
+  const meta = BUDGET_STATUS_META[bucket.status];
+  const StatusIcon = meta.icon;
+  const amount = (value: number) =>
+    hideAmounts ? '\u2022\u2022\u2022\u2022\u2022\u2022' : formatRupiah(value);
+  const progressText =
+    bucket.utilization === null
+      ? bucket.spent > 0
+        ? 'Ada pengeluaran tanpa anggaran.'
+        : 'Belum ada anggaran.'
+      : `${Math.round(bucket.utilization)}% terpakai`;
+
+  return (
+    <Card padding="md">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-lg font-semibold text-ink">{name}</h3>
+          <p className="mt-0.5 text-xs text-ink-secondary-strong">Porsi tetap {share}</p>
+        </div>
+        <Badge tone={meta.tone} icon={<StatusIcon className="size-3.5" />}>
+          {meta.label}
+        </Badge>
+      </div>
+      <p
+        className={cn(
+          'mt-4 tabular-nums font-display text-2xl font-bold',
+          bucket.remaining < 0 && 'text-danger-strong',
+        )}
+      >
+        {amount(bucket.remaining)}
+      </p>
+      <p className="text-xs text-ink-secondary-strong">sisa anggaran</p>
+      <Progress
+        className="mt-4"
+        label={`Pemakaian anggaran ${name}`}
+        value={bucket.utilization}
+        valueText={progressText}
+      />
+      <dl className="mt-4 flex flex-col gap-2 border-t border-divider pt-4 text-sm">
+        <div className="flex justify-between gap-3">
+          <dt className="text-ink-secondary-strong">Dialokasikan</dt>
+          <dd className="tabular-nums font-medium">{amount(bucket.allocated)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt className="text-ink-secondary-strong">Terpakai</dt>
+          <dd className="tabular-nums font-medium">{amount(bucket.spent)}</dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-sm text-ink-secondary-strong">{progressText}</p>
+    </Card>
+  );
+}
+
+function BudgetSnapshot({ summary }: { summary: DashboardSummary }) {
+  const amount = (value: number) =>
+    summary.hideAmounts ? '\u2022\u2022\u2022\u2022\u2022\u2022' : formatRupiah(value);
+  return (
+    <section className="mb-6" aria-labelledby="judul-ringkasan-anggaran">
+      <div className="mb-4">
+        <p className="text-xs font-medium uppercase tracking-[0.08em] text-ink-secondary-strong">
+          {summary.periodLabel}
+        </p>
+        <h2 id="judul-ringkasan-anggaran" className="mt-1 font-display text-xl font-bold text-ink">
+          Pemakaian anggaran
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary-strong">
+          Sisa anggaran belanja:{' '}
+          <strong
+            className={cn('tabular-nums', summary.remainingBudget < 0 && 'text-danger-strong')}
+          >
+            {amount(summary.remainingBudget)}
+          </strong>
+          . Ini metrik anggaran, bukan saldo kas.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <BudgetSnapshotCard
+          name="Kebutuhan"
+          share="50%"
+          bucket={summary.needs}
+          hideAmounts={summary.hideAmounts}
+        />
+        <BudgetSnapshotCard
+          name="Keinginan"
+          share="30%"
+          bucket={summary.wants}
+          hideAmounts={summary.hideAmounts}
+        />
+        <Card padding="md">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-display text-lg font-semibold text-ink">
+                Tabungan &amp; dana darurat
+              </h3>
+              <p className="mt-0.5 text-xs text-ink-secondary-strong">Porsi tetap 20%</p>
+            </div>
+            <Badge tone="savings">Rencana</Badge>
+          </div>
+          <p className="mt-4 tabular-nums font-display text-2xl font-bold text-savings-strong">
+            {amount(summary.savings.allocated)}
+          </p>
+          <p className="text-xs text-ink-secondary-strong">rencana alokasi</p>
+          <dl className="mt-4 flex flex-col gap-2 border-t border-divider pt-4 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="text-ink-secondary-strong">Sudah disisihkan</dt>
+              <dd className="tabular-nums font-medium text-savings-strong">
+                {amount(summary.savings.confirmed)}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-ink-secondary-strong">Belum disisihkan</dt>
+              <dd className="tabular-nums font-medium">{amount(summary.savings.pending)}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-sm text-ink-secondary-strong">
+            Rencana tidak dihitung sebagai tabungan nyata sebelum kamu menyisihkannya.
+          </p>
+          <Link
+            to="/tabungan"
+            className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-savings-strong focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            Kelola target dan riwayat
+          </Link>
+        </Card>
+      </div>
+    </section>
+  );
+}
+
+function BudgetSnapshotLoader() {
+  const { settings, profile } = useAppData();
+  const version = useDataVersion();
+  const [result, setResult] = useState<{
+    key: string;
+    summary?: DashboardSummary;
+    error?: string;
+  } | null>(null);
+  const key = `${version}:${profile?.mode ?? ''}:${settings?.periodType ?? ''}:${settings?.hideAmounts ?? false}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    getDashboardSummary()
+      .then((summary) => {
+        if (!cancelled) setResult({ key, summary });
+      })
+      .catch((cause: unknown) => {
+        if (!cancelled)
+          setResult({
+            key,
+            error: cause instanceof Error ? cause.message : 'Ringkasan gagal dimuat.',
+          });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [key]);
+
+  const current = result?.key === key ? result : null;
+  if (!current)
+    return (
+      <Card className="mb-6" padding="md" role="status">
+        Memuat anggaran.
+      </Card>
+    );
+  if (current.error || !current.summary)
+    return (
+      <Card className="mb-6" padding="md" role="alert">
+        {current.error ?? 'Ringkasan belum tersedia.'}
+      </Card>
+    );
+  return <BudgetSnapshot summary={current.summary} />;
+}
+
 export function BudgetPage() {
   useDocumentTitle('Anggaran');
   const [searchParams] = useSearchParams();
@@ -70,9 +265,19 @@ export function BudgetPage() {
           className="mb-5 flex items-start gap-2.5 rounded-[var(--radius-button)] border border-savings/30 bg-savings-soft px-4 py-3 text-sm text-savings-strong"
         >
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p>Form setor tabungan akan aktif pada tahap tabungan dan dana darurat.</p>
+          <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
+            <p>Catat setoran, kelola target, dan lihat saldo dana darurat di halaman tabungan.</p>
+            <Link
+              to="/tabungan?aksi=setor-tabungan"
+              className="min-h-11 rounded-[var(--radius-button)] px-3 py-2 font-medium text-savings-strong focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              Buka tabungan
+            </Link>
+          </div>
         </div>
       ) : null}
+
+      <BudgetSnapshotLoader />
 
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-6">
         <Card padding="lg" aria-labelledby="judul-alokasi-tetap">

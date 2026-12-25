@@ -45,7 +45,13 @@ export function getBudgetStatus(allocated: number, spent: number): BudgetStatus 
   if (allocated === 0) return spent > 0 ? 'overspent' : 'no_budget';
   if (spent > allocated) return 'overspent';
   if (spent === allocated) return 'exhausted';
-  if (spent * 100 >= allocated * BUDGET_THRESHOLDS.nearLimit) return 'near_limit';
-  if (spent * 100 >= allocated * BUDGET_THRESHOLDS.attention) return 'attention';
+  // BigInt keeps threshold comparisons exact even near Number.MAX_SAFE_INTEGER.
+  const spentHundred = BigInt(spent) * 100n;
+  if (spentHundred >= BigInt(allocated) * BigInt(BUDGET_THRESHOLDS.nearLimit)) {
+    return 'near_limit';
+  }
+  if (spentHundred >= BigInt(allocated) * BigInt(BUDGET_THRESHOLDS.attention)) {
+    return 'attention';
+  }
   return 'healthy';
 }

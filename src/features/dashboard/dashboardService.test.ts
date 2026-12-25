@@ -164,6 +164,19 @@ describe('getDashboardSummary', () => {
     expect(summary.transactionCount).toBe(1);
   });
 
+  it('uses the selected rolling period and returns the amount privacy preference', async () => {
+    await seedIncomeUser();
+    const yesterday = new Date(now());
+    yesterday.setDate(yesterday.getDate() - 1);
+    await addExpense(20_000, 'needs', yesterday.toISOString());
+    await getDb().settings.update('app', { periodType: 'daily', hideAmounts: true });
+
+    const summary = await getDashboardSummary(now());
+    expect(summary.periodType).toBe('daily');
+    expect(summary.hideAmounts).toBe(true);
+    expect(summary.expenseTotal).toBe(0);
+    expect(summary.needs.spent).toBe(0);
+  });
   it('uses the switched mode in the summary while keeping the original data', async () => {
     await seedIncomeUser();
     await addExpense(100_000, 'needs');

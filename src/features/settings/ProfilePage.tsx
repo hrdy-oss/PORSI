@@ -11,17 +11,26 @@ import {
   SlidersHorizontal,
   UserRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAppData } from '@/app/providers/appDataContext';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+import { Switch } from '@/components/ui/Switch';
 import { ChoiceCard } from '@/components/ui/ChoiceCard';
 import { Sheet } from '@/components/ui/Sheet';
 import { MODE_SHORT_LABEL } from '@/features/budget/budgetStatusMeta';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import type { FinancialMode } from '@/types/domain';
+import { getPeriodBounds, PERIOD_OPTIONS, toLocalDateKey } from '@/lib/dates';
+import { updateAmountVisibility } from '@/features/settings/settingsService';
+import {
+  getCurrentCustomPeriod,
+  updateReportingPeriod,
+} from '@/features/settings/reportingPeriodService';
+import type { FinancialMode, PeriodType } from '@/types/domain';
 
 const UPCOMING_SECTIONS = [
   {
@@ -53,7 +62,7 @@ const SWITCH_NOTES = [
 
 export function ProfilePage() {
   useDocumentTitle('Profil');
-  const { profile, switchMode } = useAppData();
+  const { profile, settings, switchMode, reload } = useAppData();
 
   const currentMode: FinancialMode = profile?.mode ?? 'income';
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -61,11 +70,84 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [selectedPeriod, setSelectedPeriod] = useState<PeriodType | null>(null);
+  const [customStartDate, setCustomStartDate] = useState(
+    () => getPeriodBounds('monthly').startDate,
+  );
+  const [customEndDate, setCustomEndDate] = useState(() => toLocalDateKey(new Date()));
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (settings?.periodType !== 'custom') return;
+    let cancelled = false;
+    getCurrentCustomPeriod().then((period) => {
+      if (cancelled || !period) return;
+      setCustomStartDate(period.startDate);
+      setCustomEndDate(period.endDate);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings?.periodType]);
 
   function openSwitchSheet() {
     setTargetMode(currentMode === 'student' ? 'income' : 'student');
     setSwitchError(null);
     setSheetOpen(true);
+  }
+
+  async function savePeriod(periodType: PeriodType) {
+    setSettingsSaving(true);
+    setSettingsError(null);
+    try {
+      await updateReportingPeriod(periodType);
+      setSelectedPeriod(periodType);
+      reload();
+    } catch (cause) {
+      setSettingsError(cause instanceof Error ? cause.message : 'Periode gagal diperbarui.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
+  function choosePeriod(periodType: PeriodType) {
+    if (periodType === 'custom') {
+      setSelectedPeriod('custom');
+      setSettingsError(null);
+      return;
+    }
+    void savePeriod(periodType);
+  }
+
+  async function saveCustomPeriod() {
+    setSettingsSaving(true);
+    setSettingsError(null);
+    try {
+      await updateReportingPeriod('custom', {
+        startDate: customStartDate,
+        endDate: customEndDate,
+      });
+      setSelectedPeriod('custom');
+      reload();
+    } catch (cause) {
+      setSettingsError(cause instanceof Error ? cause.message : 'Periode kustom gagal disimpan.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
+  async function setAmountsHidden(hideAmounts: boolean) {
+    setSettingsSaving(true);
+    setSettingsError(null);
+    try {
+      await updateAmountVisibility(hideAmounts);
+      reload();
+    } catch (cause) {
+      setSettingsError(cause instanceof Error ? cause.message : 'Pengaturan gagal disimpan.');
+    } finally {
+      setSettingsSaving(false);
+    }
   }
 
   async function confirmSwitch() {
@@ -158,6 +240,62 @@ export function ProfilePage() {
           <span>{statusMessage}</span>
         </p>
       ) : null}
+
+      <Card padding="lg" className="mb-5" aria-labelledby="judul-preferensi-tampilan">
+        <h2 id="judul-preferensi-tampilan" className="font-display text-lg font-bold text-ink">
+          Ringkasan &amp; privasi layar
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-secondary-strong">
+          Pilih rentang laporan dan sembunyikan nominal saat layar terlihat orang lain.
+        </p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Select
+            label="Periode laporan"
+            value={selectedPeriod ?? settings?.periodType ?? 'monthly'}
+            disabled={settingsSaving}
+            onChange={(event) => choosePeriod(event.target.value as PeriodType)}
+          >
+            {PERIOD_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+          <div className="flex items-center">
+            <Switch
+              checked={settings?.hideAmounts ?? false}
+              disabled={settingsSaving || !settings}
+              onCheckedChange={(checked) => void setAmountsHidden(checked)}
+              label="Sembunyikan nominal"
+              description="Nominal di beranda dan anggaran diganti dengan tanda titik."
+            />
+          </div>
+        </div>
+        {(selectedPeriod ?? settings?.periodType) === 'custom' ? (
+          <div className="mt-5 grid gap-4 rounded-[var(--radius-card)] border border-divider bg-background p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <Input
+              label="Tanggal mulai"
+              type="date"
+              value={customStartDate}
+              onChange={(event) => setCustomStartDate(event.target.value)}
+            />
+            <Input
+              label="Tanggal selesai"
+              type="date"
+              value={customEndDate}
+              onChange={(event) => setCustomEndDate(event.target.value)}
+            />
+            <Button onClick={() => void saveCustomPeriod()} loading={settingsSaving}>
+              Simpan periode
+            </Button>
+          </div>
+        ) : null}
+        {settingsError ? (
+          <p role="alert" className="mt-4 text-sm text-danger-strong">
+            {settingsError}
+          </p>
+        ) : null}
+      </Card>
 
       <Card padding="none" className="overflow-hidden">
         <ul className="divide-y divide-divider">

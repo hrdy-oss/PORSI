@@ -40,6 +40,7 @@ export interface RecentTransactionView {
 export interface DashboardSummary {
   mode: FinancialMode;
   periodType: PeriodType;
+  hideAmounts: boolean;
   period?: BudgetPeriod;
   periodLabel: string;
   hasIncome: boolean;
@@ -83,9 +84,10 @@ export async function getDashboardSummary(now: Date = new Date()): Promise<Dashb
   if (!profile) throw new Error('Profil belum tersedia.');
 
   const periodType: PeriodType = settings?.periodType ?? 'monthly';
-  const bounds = activePeriod
-    ? { startDate: activePeriod.startDate, endDate: activePeriod.endDate }
-    : getPeriodBounds(periodType, now);
+  const bounds =
+    periodType === 'custom' && activePeriod
+      ? { startDate: activePeriod.startDate, endDate: activePeriod.endDate }
+      : getPeriodBounds(periodType, now);
   const { start, end } = periodBoundsToInstants(bounds);
 
   const transactions = await listActiveInRange(start.toISOString(), end.toISOString());
@@ -149,6 +151,10 @@ export async function getDashboardSummary(now: Date = new Date()): Promise<Dashb
       ]
         .filter(Boolean)
         .join(' · ');
+    } else if (transaction.type === 'savings_deposit') {
+      subtitle = 'Setoran tabungan';
+    } else if (transaction.type === 'emergency_withdrawal') {
+      subtitle = 'Penarikan dana darurat';
     }
     return {
       id: transaction.id,
@@ -163,6 +169,7 @@ export async function getDashboardSummary(now: Date = new Date()): Promise<Dashb
   return {
     mode: profile.mode,
     periodType,
+    hideAmounts: settings?.hideAmounts ?? false,
     period: activePeriod,
     periodLabel: formatPeriodLabel(periodType, bounds),
     hasIncome: incomeTransactions.length > 0,
