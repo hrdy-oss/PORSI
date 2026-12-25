@@ -45,6 +45,17 @@ npm run format:check # prettier --check .
 npm test             # vitest run
 ```
 
+## Instal di ponsel (PWA)
+
+Build produksi sudah menyertakan web app manifest dan service worker. Deploy folder `dist/` ke
+hosting HTTPS (atau jalankan `npm run preview` untuk pratinjau lokal). Setelah situs dibuka:
+
+- **Android (Chrome):** buka menu browser lalu pilih **Install app** atau **Tambahkan ke layar utama**.
+- **iPhone/iPad (Safari):** tekan tombol **Bagikan**, lalu pilih **Tambahkan ke Layar Utama**.
+
+PWA memerlukan HTTPS saat diakses dari perangkat; pengecualian hanya untuk `localhost` di perangkat
+yang sama. Data transaksi tetap tersimpan lokal di IndexedDB perangkat dan tidak disinkronkan.
+
 ## Stack
 
 | Lapisan            | Pilihan                                            | Catatan                                                             |
@@ -62,8 +73,8 @@ npm test             # vitest run
 | Lint/format        | ESLint 10 (flat config) + Prettier 3               |                                                                     |
 
 Dependensi yang belum dipasang sengaja ditunda sampai fasenya membutuhkannya (React Hook Form,
-Motion, Recharts, Zustand, vite-plugin-pwa, Playwright). Form transaksi saat ini memakai controlled
-state + Zod, mengikuti pola onboarding, karena belum ada kebutuhan nyata untuk RHF.
+Motion, Recharts, Zustand, Playwright). PWA memakai `vite-plugin-pwa`. Form transaksi saat ini
+memakai controlled state + Zod, mengikuti pola onboarding, karena belum ada kebutuhan nyata untuk RHF.
 
 ## Struktur
 
@@ -119,7 +130,8 @@ maupun UI.
    sentuh ≥ 44px, fokus `:focus-visible` 2px, status tidak hanya bergantung pada warna, dialog
    Radix (focus trap + Escape + restore fokus), `prefers-reduced-motion` mematikan animasi.
 6. **Fondasi lokal-first.** Font di-bundel, tidak ada permintaan jaringan saat runtime selain aset
-   aplikasi sendiri. Service worker & manifest menyusul di Phase 11.
+   aplikasi sendiri. Manifest dan service worker memakai `vite-plugin-pwa`; cache precache aset
+   build memungkinkan shell aplikasi dibuka lagi saat offline.
 7. **Alokasi deterministik di engine murni.** `allocateIncome` memakai numerasi bulat
    (`amount x persentase`), floor per bucket, lalu sisa rupiah dibagikan ke remainder terbesar
    dengan urutan tetap kebutuhan → keinginan → tabungan. Hasil selalu dijumlahkan ulang dan
