@@ -323,7 +323,7 @@ function EmptyDashboard({
             ? 'Uang sakumu, dibagi dengan porsi yang jelas.'
             : 'Pendapatanmu, dibagi dengan porsi yang jelas.'
         }
-        description="Catat pemasukan dan pengeluaran tanpa ribet. Setiap rupiah yang masuk langsung dibagi tetap: 50% kebutuhan, 30% keinginan, 20% tabungan."
+        description="Setiap pemasukan otomatis dibagi 50% kebutuhan, 30% keinginan, 20% tabungan."
       />
 
       <div className="grid gap-5 lg:grid-cols-[1.15fr_1fr] lg:gap-6">
@@ -331,17 +331,17 @@ function EmptyDashboard({
           <p className="text-xs font-medium uppercase tracking-[0.08em] text-ink-secondary-strong">
             Mulai dari sini
           </p>
-          <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+          <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl">
             Belum ada catatan keuangan.
           </h2>
           <p className="mt-2 max-w-[46ch] text-[0.9375rem] leading-relaxed text-ink-secondary-strong">
-            Pemasukan pertamamu akan langsung dipecah ke tiga amplop. Belum ada angka yang
-            ditampilkan sampai kamu benar-benar mencatatnya.
+            Catat pemasukan pertamamu, nanti langsung dipecah ke tiga amplop.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-3">
             <Button
               size="lg"
+              className="w-full sm:w-auto"
               onClick={() => onOpenQuickAdd('pemasukan')}
               iconLeft={<Plus aria-hidden="true" className="size-4.5" />}
             >
@@ -350,6 +350,7 @@ function EmptyDashboard({
             <Button
               size="lg"
               variant="secondary"
+              className="w-full sm:w-auto"
               onClick={() => onOpenQuickAdd('pengeluaran')}
               iconRight={<ArrowUpRight aria-hidden="true" className="size-4.5" />}
             >
@@ -357,22 +358,22 @@ function EmptyDashboard({
             </Button>
           </div>
 
-          <div className="mt-auto grid grid-cols-3 gap-3 border-t border-divider pt-5 text-sm sm:mt-8">
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-divider pt-5 text-sm sm:mt-auto sm:pt-6">
             <div>
-              <p className="font-display text-lg font-bold text-ink">Offline</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary-strong">
+              <p className="font-display text-base font-bold text-ink sm:text-lg">Offline</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-secondary-strong sm:text-xs">
                 Tercatat tanpa internet
               </p>
             </div>
             <div>
-              <p className="font-display text-lg font-bold text-ink">Privat</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary-strong">
+              <p className="font-display text-base font-bold text-ink sm:text-lg">Privat</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-secondary-strong sm:text-xs">
                 Tersimpan di perangkatmu
               </p>
             </div>
             <div>
-              <p className="font-display text-lg font-bold text-ink">Tetap</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary-strong">
+              <p className="font-display text-base font-bold text-ink sm:text-lg">Tetap</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-ink-secondary-strong sm:text-xs">
                 Porsi 50/30/20 terkunci
               </p>
             </div>
@@ -607,7 +608,9 @@ export function DashboardPage() {
       <>
         <PageHeader title="Beranda" />
         <Card padding="lg" role="alert">
-          <p className="font-display text-lg font-bold text-ink">Ringkasan belum bisa dimuat</p>
+          <p className="font-display text-base font-bold text-ink sm:text-lg">
+            Ringkasan belum bisa dimuat
+          </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary-strong">
             {error ?? 'Terjadi kesalahan saat membaca catatan di perangkat ini.'}
           </p>

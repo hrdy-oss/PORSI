@@ -146,9 +146,9 @@ export function BottomNav({ onQuickAdd }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-[var(--z-nav)] bg-background pb-safe lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[var(--z-nav)] bg-gradient-to-t from-background from-55% to-transparent pb-safe lg:hidden"
     >
-      <div className="mx-auto flex max-w-lg items-end gap-2.5 px-4 pt-7">
+      <div className="pointer-events-auto mx-auto flex max-w-lg items-end gap-2.5 px-4 pt-10">
         <ul
           className="relative grid h-16 flex-1 touch-none grid-cols-4 rounded-[22px] bg-nav shadow-[var(--nav-shadow)]"
           onPointerDown={onPointerDown}

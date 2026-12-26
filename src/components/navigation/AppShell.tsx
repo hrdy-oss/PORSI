@@ -36,7 +36,7 @@ export function AppShell() {
         <main
           id="konten-utama"
           tabIndex={-1}
-          className="mx-auto w-full max-w-5xl px-5 pb-32 pt-6 outline-none sm:px-8 lg:px-10 lg:pb-16 lg:pt-10"
+          className="mx-auto w-full max-w-7xl px-5 pb-36 pt-5 outline-none sm:px-8 lg:px-12 lg:pb-16 lg:pt-10 xl:px-16"
         >
           <FlashBanner />
           <div key={location.pathname} className="porsi-page-enter">
